@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "SENTRY Mobile (Live API)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "apps/mobile/flutter_project",
+      "program": "lib/main.dart",
+      "flutterMode": "debug"
+    },
+    {
+      "name": "SENTRY Mobile (Offline Mock)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "apps/mobile/flutter_project",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "args": [
+        "--dart-define=DATA_SOURCE=mock"
+      ]
+    }
+  ]
+}
