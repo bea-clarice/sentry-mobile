@@ -1,0 +1,1478 @@
+# Subset of contracts/openapi/openapi.yaml for one team (version 1.1.0, frozen at 1.0.0 on 2026-11-28; not sent). Generated, do not edit.
+openapi: 3.1.0
+info:
+  title: SENTRY API - Face routes (subset of contracts/openapi/openapi.yaml)
+  version: 1.1.0
+  summary: FROZEN 1.0.0 (2026-11-28); current version 1.1.0. Not deployed; distribution needs a separate Project Owner approval.
+  description: '**FROZEN 1.0.0 (2026-11-28); current version 1.1.0. Not deployed; distribution needs a separate Project
+    Owner approval.**
+
+
+    FREEZE-01 (Project Owner decision, November 28, 2026): this document is frozen at
+
+    version 1.0.0. Base commit: f8827f9 (RENAME-01). Change rule: after 1.0.0, any
+
+    route, schema or error-code change needs a line in contracts/CHANGELOG.md and a
+
+    version bump (`info.version` and the wire `meta.contract_version` move together);
+
+    backend/tests/unit/test_contract_routes.py fails otherwise. The freeze approves no
+
+    distribution, deployment or live campus use. Prerequisites still open at freeze
+
+    (reviewer records, protected `main`, consumer contract tests) are listed in
+
+    contracts/README.md.
+
+
+    Scope: every one of the 173 `/api/v1` HTTP operations of the backend
+
+    (tests/unit/test_route_inventory.py). The 5 Phase 4 account operations (login,
+
+    refresh, logout, `GET /api/v1/me`, password change) keep their hand-authored text
+
+    and their source-oracle checks (backend/tests/unit/test_contract_openapi_v1.py);
+
+    every Phase 4 acceptance is SOURCE/MOCK ONLY with retained findings. The other 168
+
+    operations were written from the FastAPI routes and Pydantic request models, the
+
+    runtimes'' role policies, the endpoint failure tables and synthetic responses
+
+    recorded from the Postgres test suites; backend/tests/unit/test_contract_routes.py
+
+    fails if a route and this document differ. Route names and error codes:
+
+    contracts/API_NAMING_AND_ERRORS.md (no phase numbers in paths since RENAME-01).
+
+    Every operation answers `503 SERVICE_UNAVAILABLE` while its runtime setting is off.
+
+
+    ROUTES-01 (Owner, 2026-11-27): OTP activation, administrator OTP registration,
+
+    code re-issue, password-setup recovery, registration reclaim, Faculty/Staff
+
+    registration and the self-service password reset were removed from the backend
+
+    and from this document. Accounts are created only by an administrator and
+
+    passwords are reset only by an administrator.
+
+
+    Runtime status: every operation is hidden from the application''s generated
+
+    OpenAPI (`include_in_schema=False`). With its runtime setting off (the default), a
+
+    well-formed request answers `503 SERVICE_UNAVAILABLE`. A body that is not valid
+
+    JSON is rejected with `422 VALIDATION_ERROR` before any dependency runs; an
+
+    unknown path answers `404 RESOURCE_NOT_FOUND` and an unsupported method `405
+
+    METHOD_NOT_ALLOWED`. No operational base URL exists; no `servers` entry is
+
+    published. Paths are absolute from the backend root.
+
+
+    Contract version: `info.version` is `1.1.0` and the wire value of
+
+    `meta.contract_version` is `"1.1.0"` (wire value authorized earlier by Project
+
+    Owner decision G-1). They change together on any version bump.
+
+
+    Envelope: every JSON response is `{ok, data, error, meta}`. Success:
+
+    `ok=true, error=null`. Failure: `ok=false, data=null`, `error={code,
+
+    message, details[]}`. There is no top-level `errors` field. Clients branch on
+
+    `error.code`, never on `error.message`. Request validation failures are the
+
+    custom `422 VALIDATION_ERROR` envelope (current source returns
+
+    `details: []`), never FastAPI''s default `HTTPValidationError` body.
+
+
+    Every response carries `X-Request-ID` and `Cache-Control: no-store`.
+
+    Unknown request fields are rejected (`additionalProperties: false`).
+
+
+    Uncertain outcomes: a `503` is neither proof of failure nor proof of
+
+    success. After a state-changing request it may mean the change was applied
+
+    but its commit could not be confirmed. Clients must not assume either
+
+    outcome and must not automatically replay state-changing requests. Each
+
+    Phase 4 operation states its source-verified recovery path in its description
+
+    and in the machine-readable `x-sentry-recovery` block.
+
+
+    Gates: SEC-T NOT AUTHORIZED; REC-01 OPEN; WP-01B BLOCKED; 09A-R3 BLOCKED.
+
+    No trusted runtime composition, native PostgreSQL verification, live email
+
+    or deployment. Phase 5 evidence is non-authorizing; Phase 6 owns access
+
+    decisions; Phase 6 compatibility NOT VERIFIED.
+
+    '
+  x-sentry-contract-state: frozen
+  x-sentry-frozen-on: '2026-11-28'
+  x-sentry-freeze-base-commit: f8827f9
+  x-sentry-status: source-mock
+  x-sentry-wire-contract-version: 1.1.0
+  x-sentry-target-contract-version: 1.1.0
+  x-sentry-audience-convention: 'x-sentry-audience is a non-empty array of CLIENT APPLICATIONS drawn from [mobile, desktop,
+    internal] (OD-API-15). It is not a security role and grants nothing. x-sentry-client-roles maps each client application
+    to the account roles that use this operation from it (OD-API-16: guards use the Flutter desktop application; OD-API-17:
+    faculty and staff use the Flutter mobile application; students use mobile; administrators use desktop). Authorization
+    is stated only in x-sentry-authorization and enforced by the backend (deny-by-default, exact authority actions, no role
+    inheritance). No operation here is classified internal.'
+  x-sentry-client-placement:
+    student: mobile
+    faculty: mobile
+    staff: mobile
+    guard: desktop
+    administrator: desktop
+    guest: mobile
+  x-sentry-token-lifetimes:
+    student:
+      access_token: PT15M
+      session_idle: PT24H
+      session_absolute: PT168H
+    faculty:
+      access_token: PT15M
+      session_idle: PT24H
+      session_absolute: PT168H
+    staff:
+      access_token: PT15M
+      session_idle: PT24H
+      session_absolute: PT168H
+    guard:
+      access_token: PT10M
+      session_idle: PT2H
+      session_absolute: PT12H
+    administrator:
+      access_token: PT5M
+      session_idle: PT30M
+      session_absolute: PT8H
+    guest:
+      access_token: PT15M
+      session_idle: PT12H
+      session_absolute: PT24H
+  x-sentry-common-errors:
+  - status: 404
+    code: RESOURCE_NOT_FOUND
+    note: Any path that is not a documented operation.
+  - status: 405
+    code: METHOD_NOT_ALLOWED
+    note: Any unsupported method on a documented path.
+  - status: 500
+    code: INTERNAL_ERROR
+    note: Unhandled backend exception (request middleware); no stack trace is returned.
+tags:
+- name: device-ingest
+  description: 'Phase 5 producer ingress: lane attempts and sensor observations (device keys).'
+- name: face-service
+  description: Face service device routes (mock mode until consent/privacy approval).
+- name: occupancy-devices
+  description: Occupancy readings and device heartbeats (device keys).
+paths:
+  /api/v1/devices/heartbeats:
+    post:
+      operationId: heartbeat
+      tags:
+      - occupancy-devices
+      summary: 'Heartbeat: One device heartbeat per POST (any active registered device)'
+      description: 'Device: any registered device key.
+
+        Hidden route: needs PHASE8_RUNTIME (and the Phase 4 runtime); answers 503 while that runtime is off.'
+      x-sentry-phase: 8
+      x-sentry-status: implemented-hidden
+      x-sentry-authorization:
+        authentication: device-key
+        device: any registered device key
+      security:
+      - deviceKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - correlation_id
+              - data
+              - event_id
+              - event_type
+              - occurred_at
+              - producer_id
+              - schema_version
+              description: Device payload, validated by the gateway (app/services/phase8_occupancy.py).
+              properties:
+                event_id:
+                  type: string
+                  format: uuid
+                schema_version:
+                  const: 1.0.0
+                  type: string
+                event_type:
+                  const: device_heartbeat
+                  type: string
+                occurred_at:
+                  type: string
+                  format: date-time
+                  pattern: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|\+00:00)
+                  description: UTC; at most 300 s in the future
+                producer_id:
+                  type: string
+                  pattern: ^[a-z0-9][a-z0-9_-]{2,63}$
+                correlation_id:
+                  type: 'null'
+                data:
+                  type: object
+                  additionalProperties: false
+                  required:
+                  - boot_id
+                  - sequence_number
+                  properties:
+                    boot_id:
+                      type: string
+                      format: uuid
+                    calibration_version: &id001
+                      type: string
+                      pattern: ^[A-Za-z0-9][A-Za-z0-9._:+/-]{0,99}$
+                    firmware_version: *id001
+                    last_error_code:
+                      anyOf:
+                      - *id001
+                      - type: 'null'
+                    model_version: *id001
+                    sequence_number:
+                      type: integer
+                      minimum: 1
+                      maximum: 9007199254740991
+                    status:
+                      type: string
+                      enum:
+                      - online
+                      - degraded
+                      - offline
+                    uptime_seconds:
+                      type: integer
+                      minimum: 0
+                      maximum: 9007199254740991
+            examples:
+              recorded:
+                summary: Synthetic request from the test suites
+                value:
+                  event_id: 162780b0-a47b-4cdc-9b56-ca377c84a182
+                  schema_version: 1.0.0
+                  event_type: device_heartbeat
+                  occurred_at: '2026-11-27T23:36:29Z'
+                  producer_id: p8t-occu-d03f7b6884
+                  correlation_id: null
+                  data:
+                    boot_id: af0ceca3-1d06-4592-b09c-df410e0cdbde
+                    sequence_number: 1
+                    status: online
+                    uptime_seconds: 60
+                    firmware_version: p8t-fw-1
+        description: Device payload; the candidate event schemas are informative, the gateway rules decide.
+        x-sentry-event-schemas:
+        - contracts/events/v1/device_heartbeat.schema.json
+      responses:
+        '202':
+          description: 'Success (`{ok: true, data, error: null, meta}`).'
+          headers:
+            X-Request-ID: &id002
+              $ref: '#/components/headers/XRequestId'
+            Cache-Control: &id003
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - ok
+                - data
+                - error
+                - meta
+                properties:
+                  ok:
+                    const: true
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      event_id:
+                        type: string
+                        format: uuid
+                      recorded:
+                        type: boolean
+                      replay:
+                        type: boolean
+                    required:
+                    - event_id
+                  error:
+                    type: 'null'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                additionalProperties: false
+              examples:
+                recorded:
+                  summary: Synthetic response recorded from the test suites (redacted)
+                  value:
+                    ok: true
+                    data:
+                      event_id: 162780b0-a47b-4cdc-9b56-ca377c84a182
+                      recorded: true
+                    error: null
+                    meta:
+                      request_id: d82e981b-c100-49bf-962b-a8be8e262803
+                      timestamp: '2026-11-27T23:36:29.162171Z'
+                      contract_version: 1.1.0
+                      idempotent_replay: false
+        '401':
+          description: 'Authentication is required or failed. Codes: `AUTHENTICATION_REQUIRED`.'
+          headers:
+            X-Request-ID: *id002
+            Cache-Control: *id003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: 'Access is denied. Codes: `ACCESS_DENIED`.'
+          headers:
+            X-Request-ID: *id002
+            Cache-Control: *id003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          description: 'Conflict with the current state; `error.details[0].code` names the rule. Codes: `CONFLICT`.'
+          headers:
+            X-Request-ID: *id002
+            Cache-Control: *id003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: 'Request invalid; `error.details[0].code` names the rule (or the custom request-validation envelope).
+            Codes: `REQUEST_INVALID`, `VALIDATION_ERROR`.'
+          headers:
+            X-Request-ID: *id002
+            Cache-Control: *id003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: 'Unavailable (fails closed). Codes: `SERVICE_UNAVAILABLE`.'
+          headers:
+            X-Request-ID: *id002
+            Cache-Control: *id003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-sentry-error-codes:
+        '401':
+        - AUTHENTICATION_REQUIRED
+        '403':
+        - ACCESS_DENIED
+        '409':
+        - CONFLICT
+        '422':
+        - REQUEST_INVALID
+        - VALIDATION_ERROR
+        '503':
+        - SERVICE_UNAVAILABLE
+      x-sentry-reason-codes-observed:
+      - EVENT_ID_REUSED
+      - STREAM_POSITION_REUSED
+  /api/v1/lanes/events:
+    post:
+      operationId: ingestEvent
+      tags:
+      - device-ingest
+      summary: 'Ingest event: A device submits one r4 schema 1.0 observation'
+      description: 'Device: a Phase 5 producer key (LPR, RFID or face).
+
+        The device key is checked before the request body (FIX-02, C7): a missing or wrong key answers
+
+        `401 AUTHENTICATION_REQUIRED` even when the body is invalid; a valid device with an invalid body gets the
+
+        `422` described below.
+
+        Hidden route: needs PHASE5_RUNTIME (and the Phase 4 runtime); answers 503 while that runtime is off.'
+      x-sentry-phase: 5
+      x-sentry-status: implemented-hidden
+      x-sentry-authorization:
+        authentication: device-key
+        device: a Phase 5 producer key (LPR, RFID or face)
+      security:
+      - deviceKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              discriminator:
+                mapping:
+                  face: '#/components/schemas/R4FaceObservation'
+                  lpr: '#/components/schemas/R4LprObservation'
+                  rfid: '#/components/schemas/R4RfidObservation'
+                propertyName: kind
+              oneOf:
+              - $ref: '#/components/schemas/R4LprObservation'
+              - $ref: '#/components/schemas/R4FaceObservation'
+              - $ref: '#/components/schemas/R4RfidObservation'
+            examples:
+              recorded:
+                summary: Synthetic request from the test suites
+                value:
+                  schema_version: '1.0'
+                  kind: lpr
+                  source_id: p5-lpr-aac6c29ae7
+                  event_id: 19333de6-fb5d-4fff-ae25-632fab863b5f
+                  attempt_id: 5d9ebc18-e6c3-4879-9b6a-dd8f9808ce0f
+                  occurred_at: '2026-11-27T23:29:24.125805+00:00'
+                  checkpoint_id: P5G-aac6c29ae7
+                  lane_id: lane-1
+                  direction: entry
+                  plate: AC4184EC
+                  confidence: 0.97
+        description: Device payload; the candidate event schemas are informative, the gateway rules decide.
+        x-sentry-event-schemas:
+        - contracts/events/v1/plate_observation.schema.json
+        - contracts/events/v1/rfid_scan.schema.json
+        - contracts/events/v1/face_observation.schema.json
+      responses:
+        '202':
+          description: 'Success (`{ok: true, data, error: null, meta}`).'
+          headers:
+            X-Request-ID: &id004
+              $ref: '#/components/headers/XRequestId'
+            Cache-Control: &id005
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - ok
+                - data
+                - error
+                - meta
+                properties:
+                  ok:
+                    const: true
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      attempt_id:
+                        type: string
+                        format: uuid
+                      authorization:
+                        type: object
+                        properties:
+                          decision:
+                            type: 'null'
+                          non_authorizing:
+                            type: boolean
+                          statement:
+                            type: string
+                        required:
+                        - decision
+                        - non_authorizing
+                        - statement
+                      canonical_access_attempt_id:
+                        type: string
+                        format: uuid
+                      correlation_status:
+                        type: string
+                      event_id:
+                        type: string
+                        format: uuid
+                      missing_modalities:
+                        type: array
+                        items:
+                          type: string
+                      modality:
+                        type: string
+                      state:
+                        type: string
+                    required:
+                    - attempt_id
+                    - authorization
+                    - canonical_access_attempt_id
+                    - correlation_status
+                    - event_id
+                    - missing_modalities
+                    - modality
+                    - state
+                  error:
+                    type: 'null'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                additionalProperties: false
+              examples:
+                recorded:
+                  summary: Synthetic response recorded from the test suites (redacted)
+                  value:
+                    ok: true
+                    data:
+                      event_id: 19333de6-fb5d-4fff-ae25-632fab863b5f
+                      attempt_id: 5d9ebc18-e6c3-4879-9b6a-dd8f9808ce0f
+                      canonical_access_attempt_id: 89ebe717-d367-4fca-bdd2-069eef36c540
+                      state: observation_received
+                      modality: lpr
+                      correlation_status: COLLECTING
+                      missing_modalities:
+                      - face
+                      authorization:
+                        decision: null
+                        non_authorizing: true
+                        statement: Phase 5 correlation outcome only. Not an access decision and not a gate command.
+                    error: null
+                    meta:
+                      request_id: c7bed53c-3760-43b2-bf99-8d8320df600a
+                      timestamp: '2026-11-27T23:29:25.418059Z'
+                      contract_version: 1.1.0
+                      idempotent_replay: false
+        '401':
+          description: 'Authentication is required or failed. Codes: `AUTHENTICATION_REQUIRED`.'
+          headers:
+            X-Request-ID: *id004
+            Cache-Control: *id005
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: 'Access is denied. Codes: `SOURCE_NOT_AUTHORIZED`.'
+          headers:
+            X-Request-ID: *id004
+            Cache-Control: *id005
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          description: 'Conflict with the current state; `error.details[0].code` names the rule. Codes: `ATTEMPT_NOT_OPEN`,
+            `CONFLICT`.'
+          headers:
+            X-Request-ID: *id004
+            Cache-Control: *id005
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: 'Request invalid; `error.details[0].code` names the rule (or the custom request-validation envelope).
+            Codes: `REQUEST_INVALID`, `VALIDATION_ERROR`.'
+          headers:
+            X-Request-ID: *id004
+            Cache-Control: *id005
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: 'Unavailable (fails closed). Codes: `SERVICE_UNAVAILABLE`.'
+          headers:
+            X-Request-ID: *id004
+            Cache-Control: *id005
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-sentry-error-codes:
+        '401':
+        - AUTHENTICATION_REQUIRED
+        '403':
+        - SOURCE_NOT_AUTHORIZED
+        '409':
+        - ATTEMPT_NOT_OPEN
+        - CONFLICT
+        '422':
+        - REQUEST_INVALID
+        - VALIDATION_ERROR
+        '503':
+        - SERVICE_UNAVAILABLE
+  /api/v1/face-service/enrollments:
+    get:
+      operationId: deviceTasks
+      tags:
+      - face-service
+      summary: 'Device tasks: This device''s registration capture tasks'
+      description: 'Device: the face service device key.
+
+        Hidden route: needs PHASE5_RUNTIME (and the Phase 4 runtime); answers 503 while that runtime is off.'
+      x-sentry-phase: 5
+      x-sentry-status: implemented-hidden
+      x-sentry-authorization:
+        authentication: device-key
+        device: the face service device key
+      security:
+      - deviceKey: []
+      responses:
+        '200':
+          description: 'Success (`{ok: true, data, error: null, meta}`).'
+          headers:
+            X-Request-ID: &id006
+              $ref: '#/components/headers/XRequestId'
+            Cache-Control: &id007
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - ok
+                - data
+                - error
+                - meta
+                properties:
+                  ok:
+                    const: true
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            consent_reference:
+                              type: string
+                            enrollment_id:
+                              type: string
+                              format: uuid
+                            expires_at:
+                              type: string
+                              format: date-time
+                            started_at:
+                              type: string
+                              format: date-time
+                            state:
+                              type: string
+                          required:
+                          - consent_reference
+                          - enrollment_id
+                          - expires_at
+                          - started_at
+                          - state
+                      poll_after_seconds:
+                        type: integer
+                    required:
+                    - items
+                    - poll_after_seconds
+                  error:
+                    type: 'null'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                additionalProperties: false
+              examples:
+                recorded:
+                  summary: Synthetic response recorded from the test suites (redacted)
+                  value:
+                    ok: true
+                    data:
+                      items: []
+                      poll_after_seconds: 2
+                    error: null
+                    meta:
+                      request_id: 8e67b80c-961c-4340-ac30-30bc46620a99
+                      timestamp: '2026-11-27T23:31:10.184915Z'
+                      contract_version: 1.1.0
+                      idempotent_replay: false
+        '401':
+          description: 'Authentication is required or failed. Codes: `AUTHENTICATION_REQUIRED`.'
+          headers:
+            X-Request-ID: *id006
+            Cache-Control: *id007
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: 'Access is denied. Codes: `ACCESS_DENIED`.'
+          headers:
+            X-Request-ID: *id006
+            Cache-Control: *id007
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: 'Not found. Codes: `RESOURCE_NOT_FOUND`.'
+          headers:
+            X-Request-ID: *id006
+            Cache-Control: *id007
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          description: 'Conflict with the current state; `error.details[0].code` names the rule. Codes: `CONFLICT`.'
+          headers:
+            X-Request-ID: *id006
+            Cache-Control: *id007
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: 'Request invalid; `error.details[0].code` names the rule (or the custom request-validation envelope).
+            Codes: `REQUEST_INVALID`, `VALIDATION_ERROR`.'
+          headers:
+            X-Request-ID: *id006
+            Cache-Control: *id007
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: 'Unavailable (fails closed). Codes: `SERVICE_UNAVAILABLE`.'
+          headers:
+            X-Request-ID: *id006
+            Cache-Control: *id007
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-sentry-error-codes:
+        '401':
+        - AUTHENTICATION_REQUIRED
+        '403':
+        - ACCESS_DENIED
+        '404':
+        - RESOURCE_NOT_FOUND
+        '409':
+        - CONFLICT
+        '422':
+        - REQUEST_INVALID
+        - VALIDATION_ERROR
+        '503':
+        - SERVICE_UNAVAILABLE
+  /api/v1/face-service/enrollments/{enrollment_id}/result:
+    post:
+      operationId: deviceResult
+      tags:
+      - face-service
+      summary: Device result (face service)
+      description: 'Device: the face service device key. `status` is one of `processing`, `completed`, `failed`,
+
+        `rejected` (FIX-02, C5): `completed` needs `template_id` and `template_version` and no `reason_code`;
+
+        `failed` and `rejected` need a `reason_code` and no template; `processing` takes neither. Any other value or
+
+        combination is refused with `422 REQUEST_INVALID` and detail code `RESULT_STATUS_INVALID` (or
+
+        `TEMPLATE_ID_INVALID`, `TEMPLATE_VERSION_INVALID`, `TEMPLATE_NOT_ALLOWED`, `REASON_NOT_ALLOWED`,
+
+        `RESULT_REASON_INVALID`).
+
+        The device key is checked before the request body (FIX-02, C7): a missing or wrong key answers
+
+        `401 AUTHENTICATION_REQUIRED` even when the body is invalid; a valid device with an invalid body gets the
+
+        `422` described below.
+
+        Hidden route: needs PHASE5_RUNTIME (and the Phase 4 runtime); answers 503 while that runtime is off.'
+      x-sentry-phase: 5
+      x-sentry-status: implemented-hidden
+      x-sentry-field-rules:
+        status:
+          enum:
+          - processing
+          - completed
+          - failed
+          - rejected
+          refusal: 422 REQUEST_INVALID / RESULT_STATUS_INVALID
+      x-sentry-authorization:
+        authentication: device-key
+        device: the face service device key
+      security:
+      - deviceKey: []
+      parameters:
+      - name: enrollment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceResult'
+            examples:
+              recorded:
+                summary: Synthetic request from the test suites
+                value:
+                  status: processing
+      responses:
+        '200':
+          description: 'Success (`{ok: true, data, error: null, meta}`).'
+          headers:
+            X-Request-ID: &id008
+              $ref: '#/components/headers/XRequestId'
+            Cache-Control: &id009
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - ok
+                - data
+                - error
+                - meta
+                properties:
+                  ok:
+                    const: true
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      enrollment_id:
+                        type: string
+                        format: uuid
+                      state:
+                        type: string
+                    required:
+                    - enrollment_id
+                    - state
+                  error:
+                    type: 'null'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                additionalProperties: false
+              examples:
+                recorded:
+                  summary: Synthetic response recorded from the test suites (redacted)
+                  value:
+                    ok: true
+                    data:
+                      enrollment_id: aaadb432-3869-41af-99c9-be2b398a11eb
+                      state: processing
+                    error: null
+                    meta:
+                      request_id: 1c3471e2-c226-45c5-a4a0-f158c15fb96a
+                      timestamp: '2026-11-27T23:31:17.068650Z'
+                      contract_version: 1.1.0
+                      idempotent_replay: false
+        '401':
+          description: 'Authentication is required or failed. Codes: `AUTHENTICATION_REQUIRED`.'
+          headers:
+            X-Request-ID: *id008
+            Cache-Control: *id009
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: 'Access is denied. Codes: `ACCESS_DENIED`.'
+          headers:
+            X-Request-ID: *id008
+            Cache-Control: *id009
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: 'Not found. Codes: `RESOURCE_NOT_FOUND`.'
+          headers:
+            X-Request-ID: *id008
+            Cache-Control: *id009
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          description: 'Conflict with the current state; `error.details[0].code` names the rule. Codes: `CONFLICT`.'
+          headers:
+            X-Request-ID: *id008
+            Cache-Control: *id009
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: 'Request invalid; `error.details[0].code` names the rule (or the custom request-validation envelope).
+            Codes: `REQUEST_INVALID`, `VALIDATION_ERROR`.'
+          headers:
+            X-Request-ID: *id008
+            Cache-Control: *id009
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: 'Unavailable (fails closed). Codes: `SERVICE_UNAVAILABLE`.'
+          headers:
+            X-Request-ID: *id008
+            Cache-Control: *id009
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-sentry-error-codes:
+        '401':
+        - AUTHENTICATION_REQUIRED
+        '403':
+        - ACCESS_DENIED
+        '404':
+        - RESOURCE_NOT_FOUND
+        '409':
+        - CONFLICT
+        '422':
+        - REQUEST_INVALID
+        - VALIDATION_ERROR
+        '503':
+        - SERVICE_UNAVAILABLE
+      x-sentry-reason-codes-observed:
+      - ENROLLMENT_ALREADY_COMPLETED
+      - RESULT_REASON_INVALID
+      - TEMPLATE_ID_INVALID
+  /api/v1/face-service/work:
+    get:
+      operationId: faceWork
+      tags:
+      - face-service
+      summary: 'Face work: Device key with the "face" capability: polling fallback of the device channel'
+      description: 'Device: the face service device key.
+
+        Hidden route: needs PHASE5_RUNTIME (and the Phase 4 runtime); answers 503 while that runtime is off.'
+      x-sentry-phase: 5
+      x-sentry-status: implemented-hidden
+      x-sentry-authorization:
+        authentication: device-key
+        device: the face service device key
+      security:
+      - deviceKey: []
+      responses:
+        '200':
+          description: 'Success (`{ok: true, data, error: null, meta}`).'
+          headers:
+            X-Request-ID: &id010
+              $ref: '#/components/headers/XRequestId'
+            Cache-Control: &id011
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - ok
+                - data
+                - error
+                - meta
+                properties:
+                  ok:
+                    const: true
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            attempt_id:
+                              type: string
+                              format: uuid
+                            checkpoint_id:
+                              type: string
+                            direction:
+                              type: string
+                            expires_at:
+                              type: string
+                              format: date-time
+                            lane_id:
+                              type: string
+                            opened_at:
+                              type: string
+                              format: date-time
+                            receipt_closes_at:
+                              type: string
+                              format: date-time
+                            trigger:
+                              type: object
+                              properties:
+                                event_id:
+                                  type: string
+                                  format: uuid
+                                source_id:
+                                  type: string
+                              required:
+                              - event_id
+                              - source_id
+                            vehicle_type:
+                              type: string
+                          required:
+                          - attempt_id
+                          - checkpoint_id
+                          - direction
+                          - expires_at
+                          - lane_id
+                          - opened_at
+                          - receipt_closes_at
+                          - trigger
+                          - vehicle_type
+                      poll_after_seconds:
+                        type: integer
+                    required:
+                    - items
+                    - poll_after_seconds
+                  error:
+                    type: 'null'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                additionalProperties: false
+              examples:
+                recorded:
+                  summary: Synthetic response recorded from the test suites (redacted)
+                  value:
+                    ok: true
+                    data:
+                      items:
+                      - attempt_id: bd2d0310-728b-4941-b050-94fc74f782c6
+                        checkpoint_id: P5G-f2ace23b72
+                        lane_id: lane-1
+                        direction: entry
+                        vehicle_type: car
+                        trigger:
+                          source_id: p5-lpr-f2ace23b72
+                          event_id: 46b6deb1-ca4a-4d13-a522-9a56f577b510
+                        opened_at: '2026-11-27T23:32:02.856634+00:00'
+                        expires_at: '2026-11-27T23:34:02.856634+00:00'
+                        receipt_closes_at: '2026-11-27T23:32:05.856634Z'
+                      poll_after_seconds: 2
+                    error: null
+                    meta:
+                      request_id: 638dcb61-42a5-40e1-b29b-9bd25f89dcfa
+                      timestamp: '2026-11-27T23:32:03.411968Z'
+                      contract_version: 1.1.0
+                      idempotent_replay: false
+        '401':
+          description: 'Authentication is required or failed. Codes: `AUTHENTICATION_REQUIRED`.'
+          headers:
+            X-Request-ID: *id010
+            Cache-Control: *id011
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: 'Access is denied. Codes: `ACCESS_DENIED`, `SOURCE_NOT_AUTHORIZED`.'
+          headers:
+            X-Request-ID: *id010
+            Cache-Control: *id011
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: 'Not found. Codes: `RESOURCE_NOT_FOUND`.'
+          headers:
+            X-Request-ID: *id010
+            Cache-Control: *id011
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          description: 'Conflict with the current state; `error.details[0].code` names the rule. Codes: `CONFLICT`.'
+          headers:
+            X-Request-ID: *id010
+            Cache-Control: *id011
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: 'Request invalid; `error.details[0].code` names the rule (or the custom request-validation envelope).
+            Codes: `REQUEST_INVALID`, `VALIDATION_ERROR`.'
+          headers:
+            X-Request-ID: *id010
+            Cache-Control: *id011
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: 'Unavailable (fails closed). Codes: `SERVICE_UNAVAILABLE`.'
+          headers:
+            X-Request-ID: *id010
+            Cache-Control: *id011
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-sentry-error-codes:
+        '401':
+        - AUTHENTICATION_REQUIRED
+        '403':
+        - ACCESS_DENIED
+        - SOURCE_NOT_AUTHORIZED
+        '404':
+        - RESOURCE_NOT_FOUND
+        '409':
+        - CONFLICT
+        '422':
+        - REQUEST_INVALID
+        - VALIDATION_ERROR
+        '503':
+        - SERVICE_UNAVAILABLE
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+      description: '`Authorization: Bearer <opaque access token>` (scheme name
+
+        case-insensitive). Tokens are opaque strings: clients must not parse
+
+        them, log them or derive meaning from their content. Missing, malformed,
+
+        unknown, expired or revoked tokens answer `401` with
+
+        `WWW-Authenticate: Bearer`.
+
+        '
+    deviceKey:
+      type: http
+      scheme: bearer
+      description: 'Device key issued per device (`seed_demo_dev.py --rotate-device-key PRODUCER`, shown once). Sent as
+        `Authorization: Bearer <key>`. Each key is bound to one device and its capabilities.'
+  headers:
+    XRequestId:
+      description: Per-request UUID echoed for support correlation.
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CacheControl:
+      description: Every response is non-cacheable.
+      required: true
+      schema:
+        type: string
+        const: no-store
+  responses: {}
+  schemas:
+    ErrorEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+      - ok
+      - data
+      - error
+      - meta
+      properties:
+        ok:
+          type: boolean
+          const: false
+        data:
+          type: 'null'
+        error:
+          $ref: '#/components/schemas/ApiError'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ApiError:
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          items:
+            $ref: '#/components/schemas/ErrorDetail'
+          type: array
+      required:
+      - code
+      - message
+      - details
+      type: object
+    ErrorDetail:
+      additionalProperties: false
+      properties:
+        field:
+          anyOf:
+          - type: string
+          - type: 'null'
+        code:
+          type: string
+        message:
+          type: string
+      required:
+      - field
+      - code
+      - message
+      type: object
+    Meta:
+      additionalProperties: false
+      properties:
+        request_id:
+          format: uuid
+          type: string
+        timestamp:
+          format: date-time
+          type: string
+        contract_version:
+          const: 1.1.0
+          type: string
+        idempotent_replay:
+          type: boolean
+      required:
+      - request_id
+      - timestamp
+      - contract_version
+      - idempotent_replay
+      type: object
+    DeviceResult:
+      additionalProperties: false
+      properties:
+        status:
+          maxLength: 100
+          type: string
+        template_id:
+          anyOf:
+          - maxLength: 100
+            type: string
+          - type: 'null'
+          default: null
+        template_version:
+          anyOf:
+          - maxLength: 100
+            type: string
+          - type: 'null'
+          default: null
+        reason_code:
+          anyOf:
+          - maxLength: 100
+            type: string
+          - type: 'null'
+          default: null
+      required:
+      - status
+      type: object
+    EventRef:
+      additionalProperties: false
+      properties:
+        source_id:
+          pattern: ^[A-Za-z0-9_.:-]{1,80}$
+          type: string
+        event_id:
+          format: uuid
+          type: string
+      required:
+      - source_id
+      - event_id
+      type: object
+    R4FaceObservation:
+      additionalProperties: false
+      properties:
+        checkpoint_id:
+          pattern: ^[A-Za-z0-9_.:-]{1,80}$
+          type: string
+        lane_id:
+          pattern: ^[A-Za-z0-9_.:-]{1,80}$
+          type: string
+        direction:
+          enum:
+          - entry
+          - exit
+          type: string
+        schema_version:
+          enum:
+          - '1.0'
+          - 1.0.0
+          type: string
+        source_id:
+          pattern: ^[A-Za-z0-9_.:-]{1,80}$
+          type: string
+        event_id:
+          format: uuid
+          type: string
+        occurred_at:
+          format: date-time
+          type: string
+        attempt_id:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          default: null
+        kind:
+          const: face
+          type: string
+        match_status:
+          enum:
+          - MATCH
+          - NO_MATCH
+          - MULTIPLE
+          type: string
+        subject_ref:
+          anyOf:
+          - pattern: ^[A-Za-z0-9_.:-]{1,80}$
+            type: string
+          - type: 'null'
+          default: null
+        score:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+        score_type:
+          enum:
+          - cosine_similarity
+          - probability
+          type: string
+        model_id:
+          pattern: ^[A-Za-z0-9_.:-]{1,80}$
+          type: string
+        model_version:
+          pattern: ^[A-Za-z0-9_.:-]{1,40}$
+          type: string
+        trigger:
+          $ref: '#/components/schemas/EventRef'
+      required:
+      - checkpoint_id
+      - lane_id
+      - direction
+      - schema_version
+      - source_id
+      - event_id
+      - occurred_at
+      - kind
+      - match_status
+      - score_type
+      - model_id
+      - model_version
+      - trigger
+      type: object
+    R4LprObservation:
+      additionalProperties: false
+      properties:
+        checkpoint_id:
+          pattern: ^[A-Za-z0-9_.:-]{1,80}$
+          type: string
+        lane_id:
+          pattern: ^[A-Za-z0-9_.:-]{1,80}$
+          type: string
+        direction:
+          enum:
+          - entry
+          - exit
+          type: string
+        schema_version:
+          enum:
+          - '1.0'
+          - 1.0.0
+          type: string
+        source_id:
+          pattern: ^[A-Za-z0-9_.:-]{1,80}$
+          type: string
+        event_id:
+          format: uuid
+          type: string
+        occurred_at:
+          format: date-time
+          type: string
+        attempt_id:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          default: null
+        kind:
+          const: lpr
+          type: string
+        plate:
+          pattern: ^[A-Za-z0-9 -]{2,16}$
+          type: string
+        confidence:
+          maximum: 1
+          minimum: 0
+          type: number
+      required:
+      - checkpoint_id
+      - lane_id
+      - direction
+      - schema_version
+      - source_id
+      - event_id
+      - occurred_at
+      - kind
+      - plate
+      - confidence
+      type: object
+    R4RfidObservation:
+      additionalProperties: false
+      properties:
+        checkpoint_id:
+          pattern: ^[A-Za-z0-9_.:-]{1,80}$
+          type: string
+        lane_id:
+          pattern: ^[A-Za-z0-9_.:-]{1,80}$
+          type: string
+        direction:
+          enum:
+          - entry
+          - exit
+          type: string
+        schema_version:
+          enum:
+          - '1.0'
+          - 1.0.0
+          type: string
+        source_id:
+          pattern: ^[A-Za-z0-9_.:-]{1,80}$
+          type: string
+        event_id:
+          format: uuid
+          type: string
+        occurred_at:
+          format: date-time
+          type: string
+        attempt_id:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          default: null
+        kind:
+          const: rfid
+          type: string
+        tag_ref:
+          type: string
+      required:
+      - checkpoint_id
+      - lane_id
+      - direction
+      - schema_version
+      - source_id
+      - event_id
+      - occurred_at
+      - kind
+      - tag_ref
+      type: object

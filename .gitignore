@@ -1,0 +1,8 @@
+
+# Flutter generated files
+.dart_tool/
+**/.dart_tool/
+build/
+**/build/
+*.apk
+*.aab
